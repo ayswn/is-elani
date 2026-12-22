@@ -1,6 +1,6 @@
 ﻿
 using System.Text.Json;
-using static System.Net.Mime.MediaTypeNames;
+
 
 namespace is_elani
 {
@@ -8,63 +8,52 @@ namespace is_elani
 
     internal class Program
     {
-
-        public static void SerializeJson(AppData data)
+        public static void SerializeJson<T>(T data, string fileName)
         {
-           
-            JsonSerializerOptions options = new JsonSerializerOptions();
-            options.WriteIndented = true;
+            try
+            {
+                JsonSerializerOptions options = new JsonSerializerOptions();
+                options.WriteIndented = true;
 
-            var json = JsonSerializer.Serialize(data, options);
+                var json = JsonSerializer.Serialize(data, options);
 
-            File.WriteAllText("data.json", json);
+                File.WriteAllText(fileName, json);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Data faylina yazilarken xeta: " + ex.Message);
+            }
         }
 
-
-        public static AppData DeserializeJson()
+        public static T DeserializeJson<T>(string fileName)
         {
-            var json = File.ReadAllText("data.json");
-            AppData data  = JsonSerializer.Deserialize<AppData>(json);
+            var json = File.ReadAllText(fileName);
+            T data = JsonSerializer.Deserialize<T>(json);
             return data;
         }
 
 
-        public static void SerializeJsonLog(List<Log> logs)
-        {
-
-            JsonSerializerOptions options = new JsonSerializerOptions();
-            options.WriteIndented = true;
-
-            var json = JsonSerializer.Serialize(logs, options);
-
-            File.WriteAllText("log.json", json);
-        }
-
-
-        public static List<Log>  DeserializeJsonLog()
-        {
-            var json = File.ReadAllText("log.json");
-            List<Log>  logs = JsonSerializer.Deserialize< List < Log >> (json);
-            return logs;
-        }
 
         public static void AddLog(List<Log> logs, Guid userId, string action)
         {
-            Log log = new Log();
+            try
+            {
+                Log log = new Log();
+                log.UserId = userId;
+                log.Action = action;
+                log.Date = DateTime.Now;
 
-            log.UserId = userId;
-            log.Action = action;
-            log.Date = DateTime.Now;
-
-            logs.Add(log);
-
-            SerializeJsonLog(logs);
+                logs.Add(log);
+                SerializeJson(logs, "log.json");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Log elave edilende xeta: " + ex.Message);
+            }
         }
 
         static void Main(string[] args)
         {
-
-
 
 
             List<Worker> workers = new List<Worker>();
@@ -86,21 +75,49 @@ namespace is_elani
 
             if (File.Exists("data.json"))
             {
-                data = DeserializeJson();
-                workers = data.Workers;
-                employers = data.Employers;
-                applications = data.Applications;
-                notifications = data.Notifications;
+                try
+                {
+                    data = DeserializeJson<AppData>("data.json");
+
+                    if (data == null)
+                    {
+                        data = new AppData();
+                    }
+
+                    if (data.Workers == null)
+                        data.Workers = new List<Worker>();
+
+                    if (data.Employers == null)
+                        data.Employers = new List<Employer>();
+
+                    if (data.Applications == null)
+                        data.Applications = new List<App>();
+
+                    if (data.Notifications == null)
+                        data.Notifications = new List<Notfication>();
+
+                    workers = data.Workers;
+                    employers = data.Employers;
+                    applications = data.Applications;
+                    notifications = data.Notifications;
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("Data fayli oxunarken xeta: " + ex.Message);
+                }
             }
-
-            //data = DeserializeJson();
-
-            //Console.WriteLine(data);
-
+            
 
             if (File.Exists("log.json"))
             {
-                logs = DeserializeJsonLog();
+                try
+                {
+                    logs = DeserializeJson<List<Log>>("log.json");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("Log fayli oxunarken xeta: " + ex.Message);
+                }
             }
 
 
@@ -133,6 +150,8 @@ namespace is_elani
             Vacancy vacancy = new Vacancy();
 
 
+            vacancy.EmployerID = employer.Id;
+
             vacancy.Position = "C# Developer";
             vacancy.Description = "Junior C# Developer axtarılır";
             vacancy.City = "Baku";
@@ -140,27 +159,11 @@ namespace is_elani
 
             employer.Vacancies.Add(vacancy);
 
-
-
-            //worker.Show();
-            //employer.Show();
-
-
-
-
-
-            //workers.Add(worker);
-            //employers.Add(employer);
-
             if (workers.Count == 0) workers.Add(worker);
             if (employers.Count == 0) employers.Add(employer);
 
 
             Admin admin = new Admin();
-            //admin.ShowWorkers(workers);
-            //admin.ShowEmployers(employers);
-            //admin.ShowVacancies(employers);
-            //admin.ShowApplications(applications);
             admin.Username = "admin";
             admin.Password = "12345";
 
@@ -175,7 +178,6 @@ namespace is_elani
                 }
                 else if (user is Worker)
                 {
-                    // WORKER PANEL
 
                     Console.WriteLine("Worker olaraq daxil oldunuz!");
                     Worker worker1 = (Worker)user;
@@ -188,13 +190,14 @@ namespace is_elani
                         Console.WriteLine("4.Vakansiyalara bax");
                         Console.WriteLine("5.Vakansiyaya muraciet et");
                         Console.WriteLine("6.Bildirislerim");
+                        Console.WriteLine("7.Vakansiya axtar");
                         Console.WriteLine("0. CIXIS ");
 
                         string choice = Console.ReadLine();
 
                         if (choice == "1")
                         {
-                            worker.Show();
+                            worker1.Show();
                         }
 
                         else if (choice == "2")
@@ -207,11 +210,34 @@ namespace is_elani
                             Console.Write("Tehsil aldigin mekteb: ");
                             newCv.School = Console.ReadLine();
 
-                            Console.Write("Universitet qebul bali: ");
-                            newCv.UniversityAdmissionScore = int.Parse(Console.ReadLine());
+                            while (true)
+                            {
+                                Console.Write("Universitet qebul bali: ");
+                                string score = Console.ReadLine();
 
-                            Console.Write("Fexri diplomun var? (true/false): ");
-                            newCv.HasHonorsDiploma = bool.Parse(Console.ReadLine());
+                                if (int.TryParse(score, out int admissionScore) &&
+                                admissionScore >= 0 && admissionScore <= 700)
+                                {
+                                    newCv.UniversityAdmissionScore = admissionScore;
+                                    break;
+                                }
+
+                                Console.WriteLine("Bal 0-700 araliginda olmalidir!");
+                            }
+
+                            while (true)
+                            {
+                                Console.Write("Fexri diplomun var? (true/false): ");
+                                string answer = Console.ReadLine();
+
+                                if (bool.TryParse(answer, out bool hasDiploma))
+                                {
+                                    newCv.HasHonorsDiploma = hasDiploma;
+                                    break;
+                                }
+
+                                Console.WriteLine("Yalniz true ve ya false daxil et!");
+                            }
 
                             Console.Write("GitHub link: ");
                             newCv.GitHubLink = Console.ReadLine();
@@ -244,14 +270,43 @@ namespace is_elani
                                 Company company = new Company();
                                 company.Name = companyName;
 
-                                Console.Write("Baslama tarixi (gun.ay.il): ");
-                                company.StartDate = DateTime.Parse(Console.ReadLine());
+                                while (true)
+                                {
+                                    Console.Write("Baslama tarixi (gun/ay/il): ");
+                                    string date = Console.ReadLine();
 
-                                Console.Write("Bitme tarixi (gun.ay.il, hele isleyirsinizse bos buraxin): ");
-                                string endDate = Console.ReadLine();
+                                    try
+                                    {
+                                        company.StartDate = DateTime.Parse(date);
+                                        break;
+                                    }
+                                    catch (FormatException)
+                                    {
+                                        Console.WriteLine("Tarixi duzgun formatda daxil et!");
+                                    }
+                                }
 
-                                if (endDate != "")
-                                    company.EndDate = DateTime.Parse(endDate);
+                                while (true)
+                                {
+                                    Console.Write("Bitme tarixi (gun/ay/il), hele de isleyirsense Enter bas: ");
+                                    string date = Console.ReadLine();
+
+                                    if (string.IsNullOrWhiteSpace(date))
+                                    {
+                                        company.EndDate = null;
+                                        break;
+                                    }
+
+                                    try
+                                    {
+                                        company.EndDate = DateTime.Parse(date);
+                                        break;
+                                    }
+                                    catch (FormatException)
+                                    {
+                                        Console.WriteLine("Tarixi duzgun formatda daxil et!");
+                                    }
+                                }
 
                                 newCv.Companies.Add(company);
                             }
@@ -267,8 +322,23 @@ namespace is_elani
                                 Language language = new Language();
                                 language.Name = languageName;
 
-                                Console.Write("Dil seviyesi (A1, A2, B1, B2, C1, C2): ");
-                                language.Level = Console.ReadLine();
+                                while (true)
+                                {
+                                    Console.Write("Dil seviyesi (A1, A2, B1, B2, C1, C2): ");
+                                    string level = Console.ReadLine().ToUpper();
+
+                                    if (level == "A1" || level == "A2" ||
+                                        level == "B1" || level == "B2" ||
+                                        level == "C1" || level == "C2")
+                                    {
+                                        language.Level = level;
+                                        break;
+                                    }
+
+                                    Console.WriteLine("Duzgun dil seviyesi daxil et!");
+                                }
+
+                                newCv.Languages.Add(language);
 
                                 newCv.Languages.Add(language);
                             }
@@ -324,8 +394,18 @@ namespace is_elani
                             }
                             else
                             {
-                                Console.Write("Vakansiya ID daxil edin: ");
-                                Guid vacancyId = Guid.Parse(Console.ReadLine());
+                                Guid vacancyId;
+
+                                while (true)
+                                {
+                                    Console.Write("Vakansiya ID daxil edin: ");
+                                    string id = Console.ReadLine();
+
+                                    if (Guid.TryParse(id, out vacancyId))
+                                        break;
+
+                                    Console.WriteLine("Duzgun ID daxil edin!");
+                                }
 
                                 Vacancy selectedVacancy = null;
                                 Employer selectedEmployer = null;
@@ -358,7 +438,32 @@ namespace is_elani
 
                                     application.WorkerId = worker1.Id;
                                     application.VacancyId = selectedVacancy.Id;
-                                    application.CVId = worker1.CVs[0].Id;
+
+                                    Console.WriteLine("CV-lerinizi secin:");
+
+                                    for (int i = 0; i < worker1.CVs.Count; i++)
+                                    {
+                                        Console.WriteLine($"{i + 1}. {worker1.CVs[i].Specialty}");
+                                    }
+
+                                    int cvChoice;
+
+                                    while (true)
+                                    {
+                                        Console.Write("CV nomresini daxil edin: ");
+                                        string choiceCv = Console.ReadLine();
+
+                                        if (int.TryParse(choiceCv, out cvChoice) &&
+                                            cvChoice >= 1 && cvChoice <= worker1.CVs.Count)
+                                        {
+                                            break;
+                                        }
+
+                                        Console.WriteLine("Duzgun CV nomresi daxil edin!");
+                                    }
+
+                                    application.CVId = worker1.CVs[cvChoice - 1].Id;
+
                                     application.AppDate = DateTime.Now;
                                     application.Status = "Pending";
 
@@ -391,7 +496,7 @@ namespace is_elani
                                     currentNotification.Show();
                                     found = true;
 
-                                    Console.Write("Bildirişi oxundu kimi işarələmək istəyirsiniz? (1 - Beli / 0 - Xeyr): ");
+                                    Console.Write("Bildirisi oxundu kimi isarelemek isteyirsiniz? (1 - Beli / 0 - Xeyr): ");
                                     string answer = Console.ReadLine();
 
                                     if (answer == "1")
@@ -406,6 +511,31 @@ namespace is_elani
                                 Console.WriteLine("Bildirisiniz yoxdur!");
                             }
                         }
+                        else if (choice == "7")
+                        {
+                            Console.Write("Axtarilan vezife: ");
+                            string search = Console.ReadLine();
+
+                            bool found = false;
+
+                            foreach (Employer currentEmployer in employers)
+                            {
+                                foreach (Vacancy currentVacancy in currentEmployer.Vacancies)
+                                {
+                                    if (currentVacancy.IsActive &&
+                                        currentVacancy.Position.Contains(search, StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        currentVacancy.Show();
+                                        found = true;
+                                    }
+                                }
+                            }
+
+                            if (!found)
+                            {
+                                Console.WriteLine("Uyğun vakansiya tapilmadi!");
+                            }
+                        }
                         else if (choice == "0")
                         {
                             break;
@@ -415,7 +545,7 @@ namespace is_elani
                             Console.WriteLine("Yanlis secim!");
                         }
 
-                        SerializeJson(data);
+                        SerializeJson(data,"data.json");
                     }
                 }
                 else if (user is Employer)
@@ -430,6 +560,7 @@ namespace is_elani
                         Console.WriteLine("4.Muracietlere bax");
                         Console.WriteLine("5.Muracietin statusunu deyis");
                         Console.WriteLine("6.Bildirislerim");
+                        Console.WriteLine("7.Namized axtar");
                         Console.WriteLine("0.CIXIS");
 
                         string choice = Console.ReadLine();
@@ -441,6 +572,7 @@ namespace is_elani
                         else if (choice == "2")
                         {
                             Vacancy newVacancy = new Vacancy();
+                            newVacancy.EmployerID = employer1.Id;
 
                             Console.WriteLine("Vezife: ");
                             newVacancy.Position = Console.ReadLine();
@@ -450,9 +582,19 @@ namespace is_elani
 
                             Console.WriteLine("Telebler: ");
                             newVacancy.Requirements = Console.ReadLine();
+                            while (true)
+                            {
+                                Console.Write("Maas: ");
+                                string salary = Console.ReadLine();
 
-                            Console.WriteLine("Maas: ");
-                            newVacancy.Salary = double.Parse(Console.ReadLine());
+                                if (double.TryParse(salary, out double salaryValue) && salaryValue > 0)
+                                {
+                                    newVacancy.Salary = salaryValue;
+                                    break;
+                                }
+
+                                Console.WriteLine("Duzgun maas daxil et!");
+                            }
 
                             Console.WriteLine("Sheher");
                             newVacancy.City = Console.ReadLine();
@@ -461,8 +603,19 @@ namespace is_elani
                             newVacancy.WorkType = Console.ReadLine();
 
                             Console.Write("Teleb olunan tecrube (il): ");
-                            newVacancy.Experience = int.Parse(Console.ReadLine());
+                            while (true)
+                            {
+                                Console.Write("Teleb olunan tecrube (il): ");
+                                string experience = Console.ReadLine();
 
+                                if (int.TryParse(experience, out int experienceValue) && experienceValue >= 0)
+                                {
+                                    newVacancy.Experience = experienceValue;
+                                    break;
+                                }
+
+                                Console.WriteLine("Duzgun tecrube ili daxil et!");
+                            }
                             newVacancy.CreatedDate = DateTime.Now;
                             newVacancy.IsActive = true;
 
@@ -531,8 +684,18 @@ namespace is_elani
                         }
                         else if (choice == "5")
                         {
-                            Console.Write("Muraciet ID daxil edin: ");
-                            Guid applicationId = Guid.Parse(Console.ReadLine());
+                            Guid applicationId;
+
+                            while (true)
+                            {
+                                Console.Write("Muraciet ID daxil edin: ");
+                                string id = Console.ReadLine();
+
+                                if (Guid.TryParse(id, out applicationId))
+                                    break;
+
+                                Console.WriteLine("Duzgun ID daxil et!");
+                            }
 
                             App selectedApplication = null;
 
@@ -557,6 +720,10 @@ namespace is_elani
                             if (selectedApplication == null)
                             {
                                 Console.WriteLine("Muraciet tapilmadi!");
+                            }
+                            else if (selectedApplication.Status != "Pending")
+                            {
+                                Console.WriteLine("Bu muracietin statusu artiq deyisdirilib!");
                             }
                             else
                             {
@@ -611,6 +778,15 @@ namespace is_elani
                                     currentNotification.Show();
 
                                     found = true;
+
+                                    Console.Write("Bildirisi oxunmus kimi isarelemek isteyirsiniz? (1 - Beli / 0 - Xeyr): ");
+                                    string answer = Console.ReadLine();
+
+                                    if (answer == "1")
+                                    {
+                                        currentNotification.MarkAsRead();
+                                    }
+
                                 }
                             }
 
@@ -618,6 +794,71 @@ namespace is_elani
                             {
                                 Console.WriteLine("Bildirisiniz yoxdur!");
                             }
+                        }
+                        else if (choice == "7")
+                        {
+                            Console.Write("Axtaris sozunu daxil edin: ");
+                            string search = Console.ReadLine().ToLower();
+
+                            bool found = false;
+
+                            foreach (Vacancy v in employer1.Vacancies)
+                            {
+                                foreach (App app in applications)
+                                {
+                                    if (app.VacancyId == v.Id)
+                                    {
+                                        foreach (Worker currentWorker in workers)
+                                        {
+                                            if (currentWorker.Id == app.WorkerId)
+                                            {
+                                                foreach (CV currentCv in currentWorker.CVs)
+                                                {
+                                                    if (currentCv.Id == app.CVId)
+                                                    {
+                                                        bool match = false;
+
+                                                        if (currentWorker.Name.ToLower().Contains(search) ||
+                                                            currentWorker.Surname.ToLower().Contains(search) ||
+                                                            currentWorker.City.ToLower().Contains(search) ||
+                                                            currentCv.Specialty.ToLower().Contains(search))
+                                                        {
+                                                            match = true;
+                                                        }
+
+                                                        if (!match)
+                                                        {
+                                                            foreach (Skill skill in currentCv.Skills)
+                                                            {
+                                                                if (skill.Name.ToLower().Contains(search))
+                                                                {
+                                                                    match = true;
+                                                                    break;
+                                                                }
+                                                            }
+                                                        }
+
+                                                        if (match)
+                                                        {
+                                                            Console.WriteLine("Namized tapildi!");
+                                                            currentWorker.Show();
+                                                            currentCv.Show();
+                                                            found = true;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (!found)
+                            {
+                                Console.WriteLine("Axtarisa uygun namized tapilmadi!");
+                            }
+
+                            AddLog(logs, employer1.Id, "Namized axtarildi: " + search);
                         }
                         else if (choice == "0")
                         {
@@ -629,7 +870,7 @@ namespace is_elani
 
                         }
 
-                        SerializeJson(data);
+                        SerializeJson(data, "data.json");
                     }
                 }
                 else if (user is Admin)
@@ -686,39 +927,49 @@ namespace is_elani
         }
         static Person Login(List<Worker> workers, List<Employer> employers, Admin admin)
         {
-            Console.Write("Username: ");
-            string username = Console.ReadLine();
-
-            Console.Write("Password: ");
-            string password = Console.ReadLine();
-
-            foreach (Worker worker in workers) {
-
-                if (worker.Username == username && worker.Password == password)
-                {
-                    return worker;
-                }
-            }
-            foreach (Employer employer in employers)
+            try
             {
-                if (employer.Username == username && employer.Password == password)
+
+
+
+                Console.Write("Username: ");
+                string username = Console.ReadLine();
+
+                Console.Write("Password: ");
+                string password = Console.ReadLine();
+
+                foreach (Worker worker in workers)
                 {
-                    return employer;
+
+                    if (worker.Username == username && worker.Password == password)
+                    {
+                        return worker;
+                    }
                 }
+                foreach (Employer employer in employers)
+                {
+                    if (employer.Username == username && employer.Password == password)
+                    {
+                        return employer;
+                    }
+                }
+
+                if (admin.Username == username && admin.Password == password)
+                {
+                    return admin;
+                }
+
+                return null;
+               
             }
 
-            if (admin.Username == username && admin.Password == password)
+            catch (Exception ex)
             {
-                return admin;
+                Console.WriteLine("Login zamani Xeta: " + ex.Message);
+                return null;
             }
-
-
-            return null;
         }
-
-
-
-    }
+        }
 
 }
 

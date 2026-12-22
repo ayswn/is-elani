@@ -24,15 +24,23 @@ namespace is_elani
 
             Console.WriteLine("\n---------- CV INFO ----------");
 
-            foreach (var cv in CVs)
+            if (CVs.Count == 0)
             {
-                cv.Show();
+                Console.WriteLine("Hele CV yaradilmiyib!");
+            }
+            else
+            {
+                foreach (var cv in CVs)
+                {
+                    cv.Show();
+                }
             }
 
             Console.WriteLine("__________________________________");
         }
 
     }
+
 
 
 

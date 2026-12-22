@@ -15,7 +15,7 @@ namespace is_elani
     {
         public string Name { get; set; }
         public DateTime StartDate { get; set; }
-        public DateTime ?EndDate { get; set; }
+        public DateTime? EndDate { get; set; }
     }
 
     public class Language
@@ -53,9 +53,17 @@ namespace is_elani
             Console.WriteLine($"LinkedIn: {LinkedInLink}");
 
             Console.WriteLine("\n--- SKILLS ---");
-            foreach (var skill in Skills)
+
+            if (Skills.Count == 0)
             {
-                Console.WriteLine(skill.Name);
+                Console.WriteLine("Skill elave edilmeyib.");
+            }
+            else
+            {
+                foreach (var skill in Skills)
+                {
+                    Console.WriteLine(skill.Name);
+                }
             }
 
             Console.WriteLine("\n--- COMPANIES ---");

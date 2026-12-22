@@ -12,7 +12,7 @@ namespace is_elani
         public Guid UserId { get; set; } 
         public string Title { get; set; }
         public string Message { get; set; }
-        public DateTime CreatedDate { get; set; }
+        public DateTime CreatedDate { get; set; } = DateTime.Now;
         public bool IsRead { get; set; }
 
         public void Show()
@@ -27,7 +27,6 @@ namespace is_elani
             Console.WriteLine($"Bildiris basligi: {Title}");
             Console.WriteLine($"Bildiris metni: {Message}");
             Console.WriteLine($"Yaradilma tarixi: {CreatedDate}");
-            Console.WriteLine($"Oxundu / Oxunmadi: {IsRead}");
 
             if (IsRead)
                 Console.WriteLine("Status: Oxundu");
@@ -41,7 +40,9 @@ namespace is_elani
         public void MarkAsRead()
         {
             IsRead = true;
+            Console.ForegroundColor = ConsoleColor.Green;
             Console.WriteLine("Oxunub!");
+            Console.ResetColor();
         }
 
     }

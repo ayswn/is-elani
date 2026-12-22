@@ -9,11 +9,17 @@ namespace is_elani
 {
      class Admin:Person
     {
-        public void ShowWorkers(List<Worker> workers) // butun isciler
+        public void ShowWorkers(List<Worker> workers)
         {
+            if (workers.Count == 0)
+            {
+                Console.WriteLine("Sistemde isci yoxdur!");
+                return;
+            }
+
             foreach (var worker in workers)
             {
-                    worker.Show();
+                worker.Show();
             }
         }
 

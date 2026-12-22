@@ -19,9 +19,9 @@ namespace is_elani
 
         public void Show()
         {
-            Console.WriteLine("\n_________________________________");
-            Console.WriteLine("          APPLICATION DETAILS");
-            Console.WriteLine("____________________________________");
+            Console.WriteLine("\n==================================");
+            Console.WriteLine("       APPLICATION DETAILS");
+            Console.WriteLine("==================================");
 
 
             Console.WriteLine($"Muraciet ID: {Id}");
@@ -37,9 +37,17 @@ namespace is_elani
 
         public void UpdateStatus(string ST)
         {
-            Status = ST;
-            Console.WriteLine(Status);
+            if (ST == "Accepted" || ST == "Rejected" || ST == "Pending")
+            {
+                Status = ST;
+                Console.WriteLine("Status: " + Status);
+            }
+            else
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine("Yanlis status!");
+                Console.ResetColor();
+            }
         }
-
     }
 }

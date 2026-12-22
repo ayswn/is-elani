@@ -19,7 +19,7 @@ namespace is_elani
         public int Experience { get; set; }
         public DateTime CreatedDate { get; set; } = DateTime.Now;
         public bool IsActive { get; set; } = true;
-        public string EmployerID { get; set; }
+        public Guid ? EmployerID { get; set; }
 
         public void Show()
         {
@@ -36,7 +36,7 @@ namespace is_elani
             Console.WriteLine($"Yaradildigi tarix: {CreatedDate}");
             Console.WriteLine($"Aktivdir: {IsActive}");
 
-            Console.WriteLine("\n--- TELEB OLUNAN SKILLS ---");
+           
 
             foreach (var skill in Skills)
             {
