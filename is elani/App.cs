@@ -9,9 +9,9 @@ namespace is_elani
     class App
     {
         public Guid Id { get; set; } = Guid.NewGuid();
-        public Guid WorkerId { get; set; } = Guid.NewGuid();
-        public Guid VacancyId { get; set; } = Guid.NewGuid();
-        public Guid CVId { get; set; } = Guid.NewGuid();
+        public Guid WorkerId { get; set; }
+        public Guid VacancyId { get; set; }
+        public Guid CVId { get; set; } 
         public DateTime AppDate { get; set; }
         public string Status { get; set; }
         public string Message { get; set; }

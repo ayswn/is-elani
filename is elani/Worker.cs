@@ -12,7 +12,7 @@ namespace is_elani
 
         public void Show()
         {
-            Console.WriteLine("________________________________");
+            Console.WriteLine("\n________________________________");
             Console.WriteLine("          WORKER INFO");
             Console.WriteLine("________________________________");
 
@@ -26,9 +26,7 @@ namespace is_elani
 
             foreach (var cv in CVs)
             {
-                Console.WriteLine($"Specialty: {cv.Specialty}");
-                Console.WriteLine($"School: {cv.School}");
-                Console.WriteLine($"Admission Score: {cv.UniversityAdmissionScore}");
+                cv.Show();
             }
 
             Console.WriteLine("__________________________________");

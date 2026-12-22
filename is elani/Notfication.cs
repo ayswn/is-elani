@@ -9,7 +9,7 @@ namespace is_elani
     class Notfication
     {
         public Guid Id { get; set; } = Guid.NewGuid();
-        public Guid UserId { get; set; } = Guid.NewGuid();
+        public Guid UserId { get; set; } 
         public string Title { get; set; }
         public string Message { get; set; }
         public DateTime CreatedDate { get; set; }

@@ -42,6 +42,37 @@ namespace is_elani
         public string LinkedInLink { get; set; }
 
 
+        public void Show()
+        {
+            Console.WriteLine($"CV ID: {Id}");
+            Console.WriteLine($"Ixtisas: {Specialty}");
+            Console.WriteLine($"Mekteb: {School}");
+            Console.WriteLine($"Universitet qebul bali: {UniversityAdmissionScore}");
+            Console.WriteLine($"Fexri diplom: {HasHonorsDiploma}");
+            Console.WriteLine($"GitHub: {GitHubLink}");
+            Console.WriteLine($"LinkedIn: {LinkedInLink}");
+
+            Console.WriteLine("\n--- SKILLS ---");
+            foreach (var skill in Skills)
+            {
+                Console.WriteLine(skill.Name);
+            }
+
+            Console.WriteLine("\n--- COMPANIES ---");
+            foreach (var company in Companies)
+            {
+                Console.WriteLine($"Sirket: {company.Name}");
+                Console.WriteLine($"Baslama tarixi: {company.StartDate}");
+                Console.WriteLine($"Bitme tarixi: {company.EndDate}");
+            }
+
+            Console.WriteLine("\n--- LANGUAGES ---");
+            foreach (var language in Languages)
+            {
+                Console.WriteLine($"Dil: {language.Name} - Seviyye: {language.Level}");
+            }
+        }
+
 
     }
 }

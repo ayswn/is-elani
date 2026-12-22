@@ -19,5 +19,31 @@ namespace is_elani
         public int Experience { get; set; }
         public DateTime CreatedDate { get; set; } = DateTime.Now;
         public bool IsActive { get; set; } = true;
+        public string EmployerID { get; set; }
+
+        public void Show()
+        {
+            Console.WriteLine("\n------ VACANCY INFO ------");
+
+            Console.WriteLine($"ID: {Id}");
+            Console.WriteLine($"Vezife: {Position}");
+            Console.WriteLine($"Tesvir: {Description}");
+            Console.WriteLine($"Telebler: {Requirements}");
+            Console.WriteLine($"Maas: {Salary} AZN");
+            Console.WriteLine($"Seher: {City}");
+            Console.WriteLine($"Is rejimi: {WorkType}");
+            Console.WriteLine($"Tecrube: {Experience} il");
+            Console.WriteLine($"Yaradildigi tarix: {CreatedDate}");
+            Console.WriteLine($"Aktivdir: {IsActive}");
+
+            Console.WriteLine("\n--- TELEB OLUNAN SKILLS ---");
+
+            foreach (var skill in Skills)
+            {
+                Console.WriteLine(skill.Name);
+            }
+        }
+
+
     }
 }
